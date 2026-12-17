@@ -1,0 +1,7 @@
+.{
+    .name = .jsonlkit,
+    .version = "0.1.0",
+    .fingerprint = 0xf00cd4be56aac8cd,
+    .minimum_zig_version = "0.14.0",
+    .paths = .{ "build.zig", "build.zig.zon", "src", "LICENSE", "README.md" },
+}
