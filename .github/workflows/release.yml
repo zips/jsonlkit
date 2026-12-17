@@ -1,0 +1,33 @@
+name: Release binaries
+
+on:
+  release:
+    types: [published]
+
+permissions:
+  contents: write
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v5
+      - uses: mlugg/setup-zig@v2
+        with:
+          version: 0.14.1
+      - name: Build for each platform
+        run: |
+          mkdir dist
+          for target in x86_64-linux-musl aarch64-linux-musl x86_64-macos aarch64-macos x86_64-windows; do
+            zig build -Doptimize=ReleaseFast -Dtarget=$target --prefix "out/$target"
+            name="jsonlkit-$GITHUB_REF_NAME-$target"
+            if [[ $target == *windows* ]]; then
+              (cd "out/$target/bin" && zip -q "$GITHUB_WORKSPACE/dist/$name.zip" jsonlkit.exe)
+            else
+              tar -czf "dist/$name.tar.gz" -C "out/$target/bin" jsonlkit
+            fi
+          done
+          (cd dist && sha256sum * > SHA256SUMS)
+      - run: gh release upload "$GITHUB_REF_NAME" dist/* --clobber
+        env:
+          GH_TOKEN: ${{ github.token }}
