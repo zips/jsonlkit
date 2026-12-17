@@ -69,6 +69,6 @@ zig build test        # unit tests
 bash tests/cli.sh     # end-to-end checks of the built program
 ```
 
-CI runs both on Linux, macOS and Windows, and builds every release target. Publishing a GitHub release attaches the binaries.
+CI runs both on Linux and Windows and builds every release target, macOS included, by cross-compiling from Linux (Zig 0.14 cannot link on GitHub's newest macOS image). Publishing a GitHub release attaches the binaries.
 
 MIT licensed.
